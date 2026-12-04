@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Configuración de conexión a BD (compatible con XAMPP local, Aiven y Render/Docker).
 // Prioridad: variables de entorno > config.local.php (solo local) > valores por defecto locales.
 
