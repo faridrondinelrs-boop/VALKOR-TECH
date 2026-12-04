@@ -43,6 +43,7 @@ if (isset($_GET['edit'])) {
 }
 $cats = $pdo->query("SELECT * FROM categorias ORDER BY id_categoria")->fetchAll();
 ?>
+<?php require_once __DIR__ . '/_layout_top.php'; ?>
 <div class="page-head">
   <div><h1>Categorías</h1><p>Organiza los productos de la tienda</p></div>
 </div>

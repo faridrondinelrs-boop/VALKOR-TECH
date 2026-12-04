@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Ejemplo de configuración. Para uso local puedes copiar como config.php
 // o definir variables de entorno en Render/Docker.
 // Variables: DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS

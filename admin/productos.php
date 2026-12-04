@@ -202,6 +202,7 @@ if ($categorias === null || $marcas === null) {
     cache_set('admin_marcas', $marcas);
 }
 ?>
+<?php require_once __DIR__ . '/_layout_top.php'; ?>
 <div class="page-head">
   <div><h1>Productos</h1><p>Administra el catálogo de la tienda</p></div>
 </div>

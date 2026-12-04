@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Copia este archivo como config.local.php y ajusta tus credenciales locales.
 // config.local.php está ignorado por ti manualmente; no lo subas con credenciales reales.
 $DB_HOST = '127.0.0.1';

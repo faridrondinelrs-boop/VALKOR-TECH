@@ -34,6 +34,7 @@ if (isset($_GET['edit'])) {
 }
 $marcas = $pdo->query("SELECT * FROM marcas ORDER BY id_marca")->fetchAll();
 ?>
+<?php require_once __DIR__ . '/_layout_top.php'; ?>
 <div class="page-head">
   <div><h1>Marcas</h1><p>Gestiona las marcas de tus productos</p></div>
 </div>

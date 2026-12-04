@@ -26,4 +26,4 @@ function current_admin($pdo) {
     }
     return $row;
 }
-?>
+
