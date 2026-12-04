@@ -62,7 +62,7 @@ function saveCatalogCache(data) {
   try { localStorage.setItem(CATALOG_KEY, JSON.stringify({ productos: data.productos || [], categorias: data.categorias || [], ts: Date.now() })); } catch {}
 }
 let cart = loadCart();
-let cat = "Todo", brand = "Todo", pr = 0, sort = "rel", qry = "";
+let cat = "Todo", brand = "Todo", pr = 0, sort = "asc", qry = "";
 let BRANDS = ["Todo"];
 
 
