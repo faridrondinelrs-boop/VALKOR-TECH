@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Valkor Tech · Haz tu pedido</title>
+<meta name="description" content="Valkor Tech: audífonos a cable e inalámbricos, equipos de sonido, cables, cargadores y power banks. Arma tu pedido y ciérralo por WhatsApp.">
+<meta name="theme-color" content="#06050B">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="wordmark logo" aria-label="Valkor Tech"><span class="vk">VALKOR</span><span class="tc">TECH</span></div>
+  <label class="search"><input id="q" type="search" placeholder="¿Qué estás buscando? Ej. JBL, KZ, Soundcore" autocomplete="off" aria-label="Buscar productos"></label>
+  <button class="btn cart" id="open" type="button" disabled><small id="count">Tu pedido está vacío</small><b id="barTotal">S/ 0</b></button>
+</div></header>
+
+<nav class="brands" aria-label="Marcas"><div class="wrap"><div class="chips" id="chips"></div></div></nav>
+
+<section class="promo"><div class="wrap">
+  <div>
+    <h1>Arma tu pedido y ciérralo por WhatsApp</h1>
+    <p id="promoTxt"></p>
+  </div>
+  <div class="info"><span>Envíos a todo el Perú</span><span>Atención directa por WhatsApp</span><span>Garantía por falla de fábrica</span></div>
+  <nav class="soc" id="soc1" aria-label="Contacto y redes sociales"></nav>
+  <button class="fbtn" id="ftoggle" type="button">Filtros</button>
+</div></section>
+
+<div class="wrap layout">
+  <aside class="side" id="side">
+    <h2>Categoría</h2><div id="cats"></div>
+    <h2 id="priceH">Precio</h2><div id="prices"></div>
+    <h2>Ordenar por</h2>
+    <select id="sort" aria-label="Ordenar"><option value="rel">Relevancia</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select>
+  </aside>
+  <main><div class="head"><span id="results"></span></div><div class="grid" id="grid"></div></main>
+</div>
+
+<footer class="wrap">
+  <p>Fotos referenciales. Garantía solo por fallas de fábrica: no aplica con golpes, humedad o mal uso, y el producto debe volver completo con su caja y accesorios. El costo de envío se confirma por WhatsApp según tu ubicación.</p>
+  <nav class="soc" id="soc2" aria-label="Redes sociales"></nav>
+  <p class="copy">© <span id="yr"></span> Valkor Tech</p>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Vista del producto"><div id="lbbox"></div><div class="lbcap" id="lbcap"></div></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Tu pedido">
+  <div class="panel">
+    <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Tu pedido</h2><button class="x" id="close" type="button">Cerrar</button></div>
+    <div id="lines"></div>
+    <div class="total"><span>Total productos</span><span id="total">S/ 0</span></div>
+    <label for="name">Tu nombre</label>
+    <input id="name" autocomplete="name" placeholder="Ej. Carlos Pérez">
+    <label for="dest">¿A dónde enviamos?</label>
+    <input id="dest" placeholder="Distrito de Lima o ciudad de provincia">
+    <button class="send" id="send" type="button">Enviar pedido por WhatsApp</button>
+    <p class="note">El costo de envío no está incluido: lo confirmamos por WhatsApp según tu distrito o ciudad.</p>
+  </div>
+</div>
+
+<script src="productos.js?v=11"></script>
+<script src="app.js?v=11"></script>
+</body>
+</html>
