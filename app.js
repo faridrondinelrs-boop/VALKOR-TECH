@@ -332,8 +332,13 @@ async function loadData(forceFresh = false) {
   }
   try {
     const res = await fetch("api/catalogo.php?t=" + Date.now(), { cache: "no-store" });
-    if (!res.ok) throw new Error("No se pudo conectar con la base de datos");
-    const data = await res.json();
+    const raw = (await res.text()).replace(/^\uFEFF/, "");
+    let data;
+    try { data = JSON.parse(raw); } catch (_) { data = null; }
+    if (!res.ok || data === null) {
+      const detail = data && data.error ? data.error : raw.slice(0, 300);
+      throw new Error("No se pudo cargar el catálogo (HTTP " + res.status + ")" + (detail ? ": " + detail : ""));
+    }
     saveCatalogCache(Array.isArray(data) ? { productos: data, categorias: [] } : data);
     applyCatalog(data);
   } catch (err) {
