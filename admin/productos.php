@@ -94,9 +94,9 @@ if (isset($_GET['delete'])) {
 // Delete a single gallery image
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_image') {
     $id = (int)($_POST['id_producto'] ?? 0);
-    $idGaleria = (int)($_POST['id_galeria'] ?? 0);
+    $idGaleria = (int)($_POST['id_imagen'] ?? 0);
     if ($id > 0 && $idGaleria > 0) {
-        $old = $pdo->prepare("SELECT ruta_imagen FROM galeria_imagenes WHERE id_galeria = ? AND id_producto = ?");
+        $old = $pdo->prepare("SELECT ruta_imagen FROM galeria_imagenes WHERE id_imagen = ? AND id_producto = ?");
         $old->execute([$idGaleria, $id]);
         $row = $old->fetch();
         if ($row) {
@@ -106,13 +106,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
             if ($fs && $baseImg && strpos($fs, $baseImg) === 0 && is_file($fs)) {
                 @unlink($fs);
             }
-            $pdo->prepare("DELETE FROM galeria_imagenes WHERE id_galeria = ? AND id_producto = ?")->execute([$idGaleria, $id]);
+            $pdo->prepare("DELETE FROM galeria_imagenes WHERE id_imagen = ? AND id_producto = ?")->execute([$idGaleria, $id]);
             // Re-normalize order / principal
-            $remaining = $pdo->prepare("SELECT id_galeria FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal=1 THEN 0 ELSE 1 END, orden ASC, id_galeria ASC");
+            $remaining = $pdo->prepare("SELECT id_imagen FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal=1 THEN 0 ELSE 1 END, orden ASC, id_imagen ASC");
             $remaining->execute([$id]);
             $ids = $remaining->fetchAll(PDO::FETCH_COLUMN);
             foreach ($ids as $i => $gid) {
-                $pdo->prepare("UPDATE galeria_imagenes SET orden = ?, img_principal = ? WHERE id_galeria = ? AND id_producto = ?")
+                $pdo->prepare("UPDATE galeria_imagenes SET orden = ?, img_principal = ? WHERE id_imagen = ? AND id_producto = ?")
                     ->execute([$i + 1, $i === 0 ? 1 : 0, (int)$gid, $id]);
             }
             cache_clear();
@@ -181,14 +181,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($orderedIds)) {
             $placeholders = implode(',', array_fill(0, count($orderedIds), '?'));
             $params = array_merge($orderedIds, [$prodId]);
-            $validStmt = $pdo->prepare("SELECT id_galeria FROM galeria_imagenes WHERE id_galeria IN ($placeholders) AND id_producto = ?");
+            $validStmt = $pdo->prepare("SELECT id_imagen FROM galeria_imagenes WHERE id_imagen IN ($placeholders) AND id_producto = ?");
             $validStmt->execute($params);
             $valid = array_map('intval', $validStmt->fetchAll(PDO::FETCH_COLUMN));
             $validSet = array_flip($valid);
             $orderedIds = array_values(array_filter($orderedIds, fn($gid) => isset($validSet[$gid])));
         }
         // Also include any existing images not present in order (safety)
-        $existingStmt = $pdo->prepare("SELECT id_galeria FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal=1 THEN 0 ELSE 1 END, orden ASC, id_galeria ASC");
+        $existingStmt = $pdo->prepare("SELECT id_imagen FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal=1 THEN 0 ELSE 1 END, orden ASC, id_imagen ASC");
         $existingStmt->execute([$prodId]);
         $existingIds = array_map('intval', $existingStmt->fetchAll(PDO::FETCH_COLUMN));
         foreach ($existingIds as $eid) {
@@ -198,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Update order for existing
         $pos = 1;
         foreach ($orderedIds as $gid) {
-            $pdo->prepare("UPDATE galeria_imagenes SET orden = ?, img_principal = ? WHERE id_galeria = ? AND id_producto = ?")
+            $pdo->prepare("UPDATE galeria_imagenes SET orden = ?, img_principal = ? WHERE id_imagen = ? AND id_producto = ?")
                 ->execute([$pos, $pos === 1 ? 1 : 0, $gid, $prodId]);
             $pos++;
         }
@@ -238,7 +238,7 @@ if (isset($_GET['edit'])) {
     $stmt->execute([(int)$_GET['edit']]);
     $edit = $stmt->fetch();
     if ($edit) {
-        $imgStmt = $pdo->prepare("SELECT id_galeria, ruta_imagen FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal=1 THEN 0 ELSE 1 END, orden ASC, id_galeria ASC LIMIT 5");
+        $imgStmt = $pdo->prepare("SELECT id_imagen, ruta_imagen FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal=1 THEN 0 ELSE 1 END, orden ASC, id_imagen ASC LIMIT 5");
         $imgStmt->execute([(int)$edit['id_producto']]);
         $editImgs = $imgStmt->fetchAll();
         $attrs = json_decode($edit['atributos'] ?? '', true);
@@ -250,7 +250,7 @@ if (isset($_GET['edit'])) {
 }
 
 $productos = $pdo->query("SELECT p.id_producto, p.sku, p.nombre, p.precio_regular, p.stock, p.estado, c.nombre AS categoria, m.nombre AS marca,
-    (SELECT gi.ruta_imagen FROM galeria_imagenes gi WHERE gi.id_producto=p.id_producto ORDER BY CASE WHEN gi.img_principal=1 THEN 0 ELSE 1 END, gi.orden ASC, gi.id_galeria ASC LIMIT 1) AS img
+    (SELECT gi.ruta_imagen FROM galeria_imagenes gi WHERE gi.id_producto=p.id_producto ORDER BY CASE WHEN gi.img_principal=1 THEN 0 ELSE 1 END, gi.orden ASC, gi.id_imagen ASC LIMIT 1) AS img
     FROM productos p
     LEFT JOIN categorias c ON c.id_categoria=p.id_categoria
     LEFT JOIN marcas m ON m.id_marca=p.id_marca
@@ -278,7 +278,7 @@ if ($categorias === null || $marcas === null) {
       <div class="card-body">
       <form method="post" enctype="multipart/form-data" id="productForm">
         <input type="hidden" name="id_producto" value="<?= (int)($edit['id_producto'] ?? 0) ?>">
-        <input type="hidden" name="image_order" id="image_order" value="<?= htmlspecialchars(implode(',', array_map(fn($g) => (int)$g['id_galeria'], $editImgs))) ?>">
+        <input type="hidden" name="image_order" id="image_order" value="<?= htmlspecialchars(implode(',', array_map(fn($g) => (int)$g['id_imagen'], $editImgs))) ?>">
         <div class="row g-2">
           <div class="col-md-6 mb-3">
             <label class="form-label">SKU (único)</label>
@@ -339,13 +339,13 @@ if ($categorias === null || $marcas === null) {
           <?php if (!empty($editImgs)): $editId = (int)($edit['id_producto'] ?? 0); ?>
             <div class="img-sort-list mt-2" id="imgSortList">
               <?php foreach ($editImgs as $idx => $im): $preview = preg_match("#^(https?:|/|data:)#", $im['ruta_imagen']) ? $im['ruta_imagen'] : "../".$im['ruta_imagen']; ?>
-                <div class="img-sort-item" draggable="true" data-gid="<?= (int)$im['id_galeria'] ?>">
+                <div class="img-sort-item" draggable="true" data-gid="<?= (int)$im['id_imagen'] ?>">
                   <span class="img-sort-handle" title="Arrastrar">⋮⋮</span>
                   <img src="<?= htmlspecialchars($preview) ?>" alt="Imagen <?= $idx+1 ?>" class="img-preview">
                   <div class="img-sort-meta">
                     <span class="img-sort-badge"><?= $idx === 0 ? 'Principal' : 'Imagen '.($idx+1) ?></span>
                   </div>
-                  <button type="button" class="img-remove-btn img-remove-btn-static" aria-label="Eliminar imagen" title="Eliminar imagen" onclick="deleteProductImage(<?= $editId ?>, <?= (int)$im['id_galeria'] ?>, this)">&times;</button>
+                  <button type="button" class="img-remove-btn img-remove-btn-static" aria-label="Eliminar imagen" title="Eliminar imagen" onclick="deleteProductImage(<?= $editId ?>, <?= (int)$im['id_imagen'] ?>, this)">&times;</button>
                 </div>
               <?php endforeach; ?>
             </div>
@@ -404,7 +404,7 @@ function deleteProductImage(productId, galleryId, btn) {
   var fd = new FormData();
   fd.append('action', 'delete_image');
   fd.append('id_producto', String(productId));
-  fd.append('id_galeria', String(galleryId));
+  fd.append('id_imagen', String(galleryId));
   fetch('productos.php?edit=' + encodeURIComponent(productId), {
     method: 'POST',
     body: fd,

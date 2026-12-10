@@ -22,7 +22,7 @@ try {
     $imgStmt = $pdo->query("SELECT gi.id_producto, gi.ruta_imagen
                             FROM galeria_imagenes gi
                             INNER JOIN productos p ON p.id_producto = gi.id_producto AND p.estado = 1
-                            ORDER BY gi.id_producto, CASE WHEN gi.img_principal = 1 THEN 0 ELSE 1 END, gi.orden ASC, gi.id_galeria ASC");
+                            ORDER BY gi.id_producto, CASE WHEN gi.img_principal = 1 THEN 0 ELSE 1 END, gi.orden ASC, gi.id_imagen ASC");
     $imgsByProduct = [];
     foreach ($imgStmt->fetchAll() as $ir) {
         $pid = (int)$ir['id_producto'];

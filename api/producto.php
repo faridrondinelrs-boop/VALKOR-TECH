@@ -38,7 +38,7 @@ try {
         ? $attrs['feat']
         : array_column($specs->fetchAll(), 'valor_atributo');
 
-    $imgStmt = $pdo->prepare("SELECT ruta_imagen FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal = 1 THEN 0 ELSE 1 END, orden ASC, id_galeria ASC LIMIT 5");
+    $imgStmt = $pdo->prepare("SELECT ruta_imagen FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal = 1 THEN 0 ELSE 1 END, orden ASC, id_imagen ASC LIMIT 5");
     $imgStmt->execute([(int)$r['id_producto']]);
     $imgs = array_values(array_filter(array_map(fn($x) => $x['ruta_imagen'] ?? null, $imgStmt->fetchAll())));
 
