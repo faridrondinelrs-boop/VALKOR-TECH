@@ -17,3 +17,5 @@ _gen.js
 _imp.php
 _chk*.php
 _tmp*.php
+
+config.local.para-infinityfree.php

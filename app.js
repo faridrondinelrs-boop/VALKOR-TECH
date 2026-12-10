@@ -25,12 +25,18 @@ function art(p) {
     <rect width="120" height="120" fill="url(#g-${p.id})"/><g class="ico">${ART[p.icon] || ART.tws}</g>
     <text x="60" y="114" text-anchor="middle">${esc(p.brand.toUpperCase())}</text></svg>`;
 }
-const photo = p => p.img
-  ? `<img class="ph" loading="lazy" data-zoom="${p.id}" src="${esc(p.img)}" alt="${esc(p.name)}">`
-  : `<div class="ph" data-zoom="${p.id}">${art(p)}</div>`;
+const pImgs = p => (Array.isArray(p.imgs) && p.imgs.length ? p.imgs : (p.img ? [p.img] : []));
+const photo = p => {
+  const imgs = pImgs(p);
+  if (!imgs.length) return `<div class="ph" data-zoom="${p.id}" data-idx="0">${art(p)}</div>`;
+  if (imgs.length === 1) return `<img class="ph" loading="lazy" data-zoom="${p.id}" data-idx="0" src="${esc(imgs[0])}" alt="${esc(p.name)}">`;
+  const slides = imgs.map((src, i) => `<img class="ph ph-slide${i===0?' active':''}" loading="lazy" data-zoom="${p.id}" data-idx="${i}" src="${esc(src)}" alt="${esc(p.name)} ${i+1}">`).join('');
+  const dots = imgs.map((_, i) => `<button type="button" class="pdot${i===0?' active':''}" data-pdot="${p.id}" data-idx="${i}" aria-label="Imagen ${i+1}"></button>`).join('');
+  return `<div class="carousel" data-carousel="${p.id}" data-idx="0">${slides}<button type="button" class="cnav prev" data-cprev="${p.id}" aria-label="Imagen anterior">&#10094;</button><button type="button" class="cnav next" data-cnext="${p.id}" aria-label="Imagen siguiente">&#10095;</button><div class="cdots">${dots}</div></div>`;
+};
 
 const CART_KEY = "vt_cart_v1";
-const CATALOG_KEY = "vt_catalog_v2";
+const CATALOG_KEY = "vt_catalog_v3";
 function loadCart() {
   try {
     const raw = localStorage.getItem(CART_KEY);
@@ -140,17 +146,32 @@ function render() {
 }
 
 // Vista ampliada: la imagen crece desde la tarjeta y vuelve a ella al cerrar
-let lbSrc = null, lbT = 0;
+let lbSrc = null, lbT = 0, lbProduct = null, lbIndex = 0;
 function fromSrc(box, src) {
   const s = src.getBoundingClientRect(), d = box.getBoundingClientRect();
   if (!s.width || !d.width) return "scale(.85)";
   return `translate(${s.left + s.width / 2 - (d.left + d.width / 2)}px,${s.top + s.height / 2 - (d.top + d.height / 2)}px) scale(${s.width / d.width})`;
 }
-function openLb(src, p) {
+function renderLb() {
+  if (!lbProduct) return;
+  const imgs = pImgs(lbProduct);
+  const box = $("lbbox");
+  if (!imgs.length) box.innerHTML = art(lbProduct);
+  else box.innerHTML = `<img src="${esc(imgs[lbIndex] || imgs[0])}" alt="${esc(lbProduct.name)}">`;
+  $("lbcap").innerHTML = `<b>${esc(lbProduct.name)}</b><span>${esc(lbProduct.brand)} · ${money(priceOf(lbProduct))}${imgs.length>1 ? ' · '+(lbIndex+1)+'/'+imgs.length : ''}</span>`;
+  const dots = $("lbDots");
+  if (dots) dots.innerHTML = imgs.length > 1 ? imgs.map((_,i)=>`<button type="button" class="lbdot${i===lbIndex?' active':''}" data-lbdot="${i}" aria-label="Imagen ${i+1}"></button>`).join('') : '';
+  const prev = $("lbPrev"), next = $("lbNext");
+  if (prev) prev.style.display = imgs.length > 1 ? '' : 'none';
+  if (next) next.style.display = imgs.length > 1 ? '' : 'none';
+}
+function openLb(src, p, idx) {
   const box = $("lbbox"), lb = $("lb");
   clearTimeout(lbT);
-  box.innerHTML = p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}">` : art(p);
-  $("lbcap").innerHTML = `<b>${esc(p.name)}</b><span>${esc(p.brand)} · ${money(p.u)}</span>`;
+  lbProduct = p;
+  const imgs = pImgs(p);
+  lbIndex = Math.max(0, Math.min((idx||0), Math.max(0, imgs.length-1)));
+  renderLb();
   box.style.transition = "none"; box.style.transform = "";
   box.style.transform = fromSrc(box, src);
   box.offsetWidth;                       // aplica la posición inicial
@@ -159,25 +180,58 @@ function openLb(src, p) {
   lb.classList.add("open");
   box.style.transform = "";
 }
+function lbNav(dir) {
+  if (!lbProduct) return;
+  const imgs = pImgs(lbProduct);
+  if (imgs.length < 2) return;
+  lbIndex = (lbIndex + dir + imgs.length) % imgs.length;
+  renderLb();
+}
 function closeLb() {
   const box = $("lbbox"), lb = $("lb");
   if (!lb.classList.contains("open")) return;
   box.style.transform = lbSrc && lbSrc.isConnected ? fromSrc(box, lbSrc) : "scale(.85)";
   lb.classList.remove("open");
+  lbProduct = null;
   lbT = setTimeout(() => { box.style.transition = "none"; box.style.transform = ""; }, 450);
 }
 
 // Eventos
+function setCardImage(id, idx) {
+  const card = document.querySelector('[data-card="'+CSS.escape(id)+'"]');
+  if (!card) return;
+  const slides = Array.from(card.querySelectorAll('.ph-slide'));
+  if (!slides.length) return;
+  const n = slides.length;
+  const next = ((idx % n) + n) % n;
+  slides.forEach((el,i)=>el.classList.toggle('active', i===next));
+  card.querySelectorAll('[data-pdot]').forEach((el,i)=>el.classList.toggle('active', i===next));
+  const car = card.querySelector('[data-carousel]');
+  if (car) car.dataset.idx = String(next);
+}
 document.addEventListener("click", e => {
   const t = e.target.closest("button,[data-zoom],#lb");
   if (!t) return;
   const ds = t.dataset;
   if (ds.inc) return change(ds.inc, 1);
   if (ds.dec) return change(ds.dec, -1);
-  if (ds.zoom) {
-    return openLb(t, byId(ds.zoom));
+  if (ds.cprev || ds.cnext) {
+    const id = ds.cprev || ds.cnext;
+    const card = document.querySelector('[data-card="'+CSS.escape(id)+'"]');
+    const car = card ? card.querySelector('[data-carousel]') : null;
+    const cur = car ? parseInt(car.dataset.idx||'0',10) : 0;
+    return setCardImage(id, cur + (ds.cnext ? 1 : -1));
   }
-  if (t.id === "lb") return closeLb();
+  if (ds.pdot != null) {
+    return setCardImage(ds.pdot, parseInt(ds.idx||'0',10));
+  }
+  if (ds.lbdot != null) { lbIndex = parseInt(ds.lbdot,10)||0; return renderLb(); }
+  if (t.id === 'lbPrev') { e.stopPropagation(); return lbNav(-1); }
+  if (t.id === 'lbNext') { e.stopPropagation(); return lbNav(1); }
+  if (ds.zoom) {
+    return openLb(t, byId(ds.zoom), parseInt(ds.idx||'0',10));
+  }
+  if (t.id === "lb") { if (e.target.closest('#lbbox img, .lb-nav, .lbdot, #lbDots, #lbcap')) return; return closeLb(); }
   if (ds.brand != null) { resetF(); brand = ds.brand; }
   else if (ds.cat != null) { const c = ds.cat; resetF(); cat = c; }
   else if (ds.pr != null) { pr = +ds.pr; }
@@ -191,7 +245,13 @@ $("ftoggle").onclick = () => $("side").classList.toggle("open");
 $("open").onclick = () => $("sheet").classList.add("open");
 $("close").onclick = () => $("sheet").classList.remove("open");
 $("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").classList.remove("open"); };
-document.addEventListener("keydown", e => { if (e.key === "Escape") { $("sheet").classList.remove("open"); closeLb(); } });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { $("sheet").classList.remove("open"); closeLb(); }
+  if ($("lb").classList.contains("open")) {
+    if (e.key === "ArrowLeft") lbNav(-1);
+    if (e.key === "ArrowRight") lbNav(1);
+  }
+});
 
 $("send").onclick = () => {
   const ids = Object.keys(cart);
@@ -236,6 +296,7 @@ function applyCatalog(data) {
     u: p.u,
     oferta: p.oferta !== null && p.oferta !== undefined ? Number(p.oferta) : null,
     img: p.img,
+    imgs: Array.isArray(p.imgs) && p.imgs.length ? p.imgs : (p.img ? [p.img] : []),
     icon: p.icon,
     feat: p.feat,
     sub: p.sub,
@@ -322,6 +383,18 @@ function enableDragScroll(el) {
 }
 enableDragScroll(document.getElementById('cats'));
 enableDragScroll(document.getElementById('chips'));
+
+
+// Swipe en lightbox
+(function(){
+  const lb = $("lb");
+  let x0=null,y0=null;
+  lb.addEventListener('touchstart', function(e){ const t=e.changedTouches[0]; x0=t.clientX; y0=t.clientY; }, {passive:true});
+  lb.addEventListener('touchend', function(e){
+    if(x0==null) return; const t=e.changedTouches[0]; const dx=t.clientX-x0; const dy=t.clientY-y0; x0=y0=null;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { if(dx<0) lbNav(1); else lbNav(-1); }
+  }, {passive:true});
+})();
 
 loadData();
 })();

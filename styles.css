@@ -132,3 +132,29 @@ footer .copy{margin-top:14px}
 .card.is-agotado .body{opacity:.95}
 .card.is-agotado .big{color:#fca5a5}
 @media(max-width:560px){.card.is-agotado .img-wrap::after{font-size:20px;letter-spacing:.05em}.agotado-tag{font-size:10px;padding:6px 10px;top:8px;left:8px}}
+
+/* Product image carousel */
+.carousel{position:relative;overflow:hidden;aspect-ratio:1/1;background:linear-gradient(180deg,#F6F1FB 0%,#ECE6F5 100%)}
+.carousel .ph-slide{display:none;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:contrast(1.06) saturate(1.05);padding:16px 14px;cursor:pointer}
+.carousel .ph-slide.active{display:block}
+.cnav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(12,10,18,.45);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2;backdrop-filter:blur(4px)}
+.cnav:hover{background:rgba(12,10,18,.7)}
+.cnav.prev{left:8px}.cnav.next{right:8px}
+.cdots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;z-index:2}
+.pdot{width:8px;height:8px;border-radius:999px;border:0;background:rgba(255,255,255,.55);padding:0;cursor:pointer}
+.pdot.active{background:#fff;transform:scale(1.2)}
+
+/* Lightbox nav */
+.lb{gap:10px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer;z-index:2}
+.lb-nav:hover{background:rgba(255,255,255,.18)}
+.lb-prev{left:16px}.lb-next{right:16px}
+.lb-dots{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.lbdot{width:9px;height:9px;border-radius:999px;border:0;background:rgba(255,255,255,.35);padding:0;cursor:pointer}
+.lbdot.active{background:#fff;transform:scale(1.2)}
+@media(max-width:560px){
+  .cnav{width:30px;height:30px;font-size:16px}
+  .cnav.prev{left:4px}.cnav.next{right:4px}
+  .lb-nav{width:38px;height:38px;font-size:20px}
+  .lb-prev{left:8px}.lb-next{right:8px}
+}

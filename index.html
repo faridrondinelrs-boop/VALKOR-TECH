@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 
@@ -48,7 +48,13 @@
   <p class="copy">© <span id="yr"></span> Valkor Tech</p>
 </footer>
 
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Vista del producto"><div id="lbbox"></div><div class="lbcap" id="lbcap"></div></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Vista del producto">
+  <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Imagen anterior">&#10094;</button>
+  <div id="lbbox"></div>
+  <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Imagen siguiente">&#10095;</button>
+  <div class="lbcap" id="lbcap"></div>
+  <div class="lb-dots" id="lbDots"></div>
+</div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Tu pedido">
   <div class="panel">
@@ -64,7 +70,7 @@
   </div>
 </div>
 
-<script src="productos.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="productos.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

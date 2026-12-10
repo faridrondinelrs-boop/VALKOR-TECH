@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/_cache.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: public, max-age=60');
@@ -18,8 +18,7 @@ if ($cachedList !== null && is_array($cachedList)) {
 require_once __DIR__ . '/../config.php';
 
 try {
-    $stmt = $pdo->prepare("SELECT p.*, c.nombre AS categoria, m.nombre AS marca,
-        (SELECT gi.ruta_imagen FROM galeria_imagenes gi WHERE gi.id_producto = p.id_producto AND gi.img_principal = 1 ORDER BY gi.orden LIMIT 1) AS img
+    $stmt = $pdo->prepare("SELECT p.*, c.nombre AS categoria, m.nombre AS marca
         FROM productos p
         LEFT JOIN categorias c ON c.id_categoria = p.id_categoria
         LEFT JOIN marcas m ON m.id_marca = p.id_marca
@@ -39,6 +38,10 @@ try {
         ? $attrs['feat']
         : array_column($specs->fetchAll(), 'valor_atributo');
 
+    $imgStmt = $pdo->prepare("SELECT ruta_imagen FROM galeria_imagenes WHERE id_producto = ? ORDER BY CASE WHEN img_principal = 1 THEN 0 ELSE 1 END, orden ASC, id_galeria ASC LIMIT 5");
+    $imgStmt->execute([(int)$r['id_producto']]);
+    $imgs = array_values(array_filter(array_map(fn($x) => $x['ruta_imagen'] ?? null, $imgStmt->fetchAll())));
+
     $stock = (int)$r['stock'];
     $agotado = $stock <= 0;
     echo json_encode([
@@ -50,7 +53,8 @@ try {
         'u'       => (float)$r['precio_regular'],
         'oferta'  => $r['precio_oferta'] !== null ? (float)$r['precio_oferta'] : null,
         'agotado' => $agotado,
-        'img'     => $r['img'],
+        'img'     => $imgs[0] ?? null,
+        'imgs'    => $imgs,
         'icon'    => $attrs['icon'] ?? 'tws',
         'feat'    => $feat,
         'sub'     => $attrs['sub'] ?? null,
@@ -59,4 +63,3 @@ try {
     http_response_code(500);
     echo json_encode(['error' => $e->getMessage()]);
 }
-?>
