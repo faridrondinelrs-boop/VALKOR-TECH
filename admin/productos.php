@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/_header.php';
 require_once __DIR__ . '/../api/_cache.php';
 
